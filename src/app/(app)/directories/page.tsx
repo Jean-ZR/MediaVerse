@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useContext } from 'react';
+import { useState, useRef, useContext, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FolderPlus, Folder, FileVideo, Music } from 'lucide-react';
@@ -19,12 +19,26 @@ interface FileSystemDirectory {
   children: (FileSystemFile)[];
 }
 
+const DIRECTORIES_STORAGE_KEY = 'mediaverse-directories';
+
 export default function DirectoriesPage() {
   const [directories, setDirectories] = useState<FileSystemDirectory[]>([]);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { addMediaFiles, mediaFiles } = useContext(MediaContext);
 
+  useEffect(() => {
+    try {
+      const storedDirectories = localStorage.getItem(DIRECTORIES_STORAGE_KEY);
+      if (storedDirectories) {
+        // We load the directory structure, but media context will be empty
+        // as we can't persist file handles or playable URLs.
+        setDirectories(JSON.parse(storedDirectories));
+      }
+    } catch (e) {
+      console.error('Failed to load directories from localStorage', e);
+    }
+  }, []);
 
   const handleFilesSelected = (files: FileList | null) => {
     if (!files || files.length === 0) {
@@ -47,20 +61,19 @@ export default function DirectoriesPage() {
         const fileId = `${file.name}-${file.lastModified}`;
         directoryContent.push({ name: file.name, kind: 'file', type: fileType });
         
-        // Check if the file already exists in the global state
         if (!mediaFiles.some(mf => mf.id === fileId)) {
             const mediaFile: MediaFile = {
               id: fileId,
               name: file.name.split('.').slice(0, -1).join('.'),
               type: fileType,
               format: file.type.split('/')[1]?.toUpperCase() || 'N/A',
-              duration: 'N/A', // This would require reading file metadata
+              duration: 'N/A', 
               createdAt: new Date(file.lastModified).toISOString().split('T')[0],
               size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
-              thumbnailUrl: 'https://picsum.photos/600/400', // Placeholder
+              thumbnailUrl: 'https://picsum.photos/600/400', 
               path: relativePath.substring(0, relativePath.lastIndexOf('/')) || '/',
               aiHint: fileType,
-              url: URL.createObjectURL(file), // Create a URL for playback
+              url: URL.createObjectURL(file), 
             };
             newMediaFiles.push(mediaFile);
         }
@@ -83,9 +96,10 @@ export default function DirectoriesPage() {
     };
     
     setDirectories(prev => {
+      const updatedDirs = [...prev];
       const existingDirIndex = prev.findIndex(d => d.name === newDirectory.name);
       if (existingDirIndex > -1) {
-        const updatedDirs = [...prev];
+        
         const existingDir = updatedDirs[existingDirIndex];
         const updatedChildren = [...existingDir.children];
         
@@ -96,9 +110,22 @@ export default function DirectoriesPage() {
         });
 
         updatedDirs[existingDirIndex] = { ...existingDir, children: updatedChildren.sort((a,b) => a.name.localeCompare(b.name)) };
+        
+        try {
+          localStorage.setItem(DIRECTORIES_STORAGE_KEY, JSON.stringify(updatedDirs));
+        } catch (e) {
+          console.error("Failed to save directories to localStorage", e);
+        }
         return updatedDirs;
       }
-      return [...prev, newDirectory]
+      
+      const finalDirs = [...prev, newDirectory];
+       try {
+        localStorage.setItem(DIRECTORIES_STORAGE_KEY, JSON.stringify(finalDirs));
+      } catch (e) {
+        console.error("Failed to save directories to localStorage", e);
+      }
+      return finalDirs;
     });
     setError(null);
   };
