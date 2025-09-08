@@ -40,6 +40,7 @@ export default function VideosPage() {
         onSearchTermChange={setSearchTerm}
         sortOrder={sortOrder}
         onSortOrderChange={setSortOrder}
+        mediaType="video"
       />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {filteredAndSortedVideos.map((video) => (

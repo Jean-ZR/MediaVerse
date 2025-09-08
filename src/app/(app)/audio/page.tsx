@@ -40,6 +40,7 @@ export default function AudioPage() {
         onSearchTermChange={setSearchTerm}
         sortOrder={sortOrder}
         onSortOrderChange={setSortOrder}
+        mediaType="audio"
       />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {filteredAndSortedAudio.map((track) => (
