@@ -123,7 +123,9 @@ export default function SettingsPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="default">Por defecto del sistema</SelectItem>
-                  {audioDevices.map(device => (
+                  {audioDevices
+                    .filter(device => device.deviceId) // Filter out devices with empty deviceId
+                    .map(device => (
                     <SelectItem key={device.deviceId} value={device.deviceId}>
                       {device.label || `Dispositivo ${audioDevices.indexOf(device) + 1}`}
                     </SelectItem>
