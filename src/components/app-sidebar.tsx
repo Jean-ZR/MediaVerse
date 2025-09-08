@@ -86,7 +86,7 @@ export function AppSidebar() {
         <SidebarGroup>
           <ThemeToggle />
            <SidebarMenuButton asChild className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 text-sidebar-foreground hover:bg-sidebar-accent hover:scale-105">
-                <Link href="#">
+                <Link href="/settings">
                     <Settings />
                     <span>Settings</span>
                 </Link>

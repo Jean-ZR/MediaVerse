@@ -168,7 +168,7 @@ export default function DashboardPage() {
                 { icon: Shuffle, label: "Shuffle Play", color: "from-purple-500 to-pink-500" },
                 { icon: Download, label: "Import Media", color: "from-blue-500 to-cyan-500" },
                 { icon: Heart, label: "Create Playlist", color: "from-red-500 to-orange-500" },
-                { icon: Settings, label: "Settings", color: "from-green-500 to-emerald-500" }
+                { icon: Volume2, label: "Audio Settings", color: "from-green-500 to-emerald-500" }
               ].map((action, index) => (
                 <button key={index} className="bg-card/50 backdrop-blur-xl rounded-xl p-6 border border-border/50 hover:scale-105 transition-all duration-300 shadow-lg group">
                   <div className={`w-10 h-10 bg-gradient-to-br ${action.color} rounded-lg mb-3 mx-auto flex items-center justify-center group-hover:scale-110 transition-transform duration-200`}>
@@ -185,5 +185,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
