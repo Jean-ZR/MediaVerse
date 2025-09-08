@@ -8,6 +8,7 @@ import { useState, useRef, useEffect, useContext } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Slider } from '@/components/ui/slider';
 import { MediaContext } from '@/context/media-context';
+import { Button } from '@/components/ui/button';
 
 type MediaCardProps = {
   media: MediaFile;
@@ -252,4 +253,3 @@ function MediaPlayerDialog({ isOpen, onOpenChange, initialMedia }: MediaPlayerDi
     </Dialog>
   );
 }
-
