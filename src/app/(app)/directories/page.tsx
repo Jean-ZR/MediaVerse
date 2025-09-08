@@ -23,7 +23,7 @@ export default function DirectoriesPage() {
   const [directories, setDirectories] = useState<FileSystemDirectory[]>([]);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { addMediaFiles } = useContext(MediaContext);
+  const { addMediaFiles, mediaFiles } = useContext(MediaContext);
 
 
   const handleFilesSelected = (files: FileList | null) => {
@@ -44,22 +44,26 @@ export default function DirectoriesPage() {
                        file.type.startsWith('audio/') ? 'audio' :
                        'unknown';
       if (fileType !== 'unknown') {
+        const fileId = `${file.name}-${file.lastModified}`;
         directoryContent.push({ name: file.name, kind: 'file', type: fileType });
         
-        const mediaFile: MediaFile = {
-          id: `${file.name}-${file.lastModified}`,
-          name: file.name.split('.').slice(0, -1).join('.'),
-          type: fileType,
-          format: file.type.split('/')[1]?.toUpperCase() || 'N/A',
-          duration: 'N/A', // This would require reading file metadata
-          createdAt: new Date(file.lastModified).toISOString().split('T')[0],
-          size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
-          thumbnailUrl: 'https://picsum.photos/600/400', // Placeholder
-          path: relativePath.substring(0, relativePath.lastIndexOf('/')) || '/',
-          aiHint: fileType,
-          url: URL.createObjectURL(file), // Create a URL for playback
-        };
-        newMediaFiles.push(mediaFile);
+        // Check if the file already exists in the global state
+        if (!mediaFiles.some(mf => mf.id === fileId)) {
+            const mediaFile: MediaFile = {
+              id: fileId,
+              name: file.name.split('.').slice(0, -1).join('.'),
+              type: fileType,
+              format: file.type.split('/')[1]?.toUpperCase() || 'N/A',
+              duration: 'N/A', // This would require reading file metadata
+              createdAt: new Date(file.lastModified).toISOString().split('T')[0],
+              size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
+              thumbnailUrl: 'https://picsum.photos/600/400', // Placeholder
+              path: relativePath.substring(0, relativePath.lastIndexOf('/')) || '/',
+              aiHint: fileType,
+              url: URL.createObjectURL(file), // Create a URL for playback
+            };
+            newMediaFiles.push(mediaFile);
+        }
       }
     }
 
@@ -68,7 +72,9 @@ export default function DirectoriesPage() {
       return;
     }
     
-    addMediaFiles(newMediaFiles);
+    if (newMediaFiles.length > 0) {
+        addMediaFiles(newMediaFiles);
+    }
 
     const newDirectory: FileSystemDirectory = {
       name: directoryName,
@@ -89,7 +95,7 @@ export default function DirectoriesPage() {
           }
         });
 
-        updatedDirs[existingDirIndex] = { ...existingDir, children: updatedChildren };
+        updatedDirs[existingDirIndex] = { ...existingDir, children: updatedChildren.sort((a,b) => a.name.localeCompare(b.name)) };
         return updatedDirs;
       }
       return [...prev, newDirectory]
