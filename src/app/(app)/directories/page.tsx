@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useContext } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FolderPlus, Folder, FileVideo, Music } from 'lucide-react';
+import { MediaContext } from '@/context/media-context';
+import type { MediaFile } from '@/lib/data';
 
 interface FileSystemFile {
   name: string;
@@ -14,15 +16,14 @@ interface FileSystemFile {
 interface FileSystemDirectory {
   name: string;
   kind: 'directory';
-  children: (FileSystemFile | FileSystemDirectory)[];
+  children: (FileSystemFile)[];
 }
-
-type FileSystemItem = FileSystemFile | FileSystemDirectory;
 
 export default function DirectoriesPage() {
   const [directories, setDirectories] = useState<FileSystemDirectory[]>([]);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { addMediaFiles } = useContext(MediaContext);
 
 
   const handleFilesSelected = (files: FileList | null) => {
@@ -30,19 +31,35 @@ export default function DirectoriesPage() {
       return;
     }
 
-    // Heurística para obtener un nombre de directorio (del path del primer archivo)
     const firstFile = files[0];
     const relativePath = (firstFile as any).webkitRelativePath || firstFile.name;
     const directoryName = relativePath.split('/')[0] || 'Selected Files';
 
 
-    const directoryContent: FileSystemItem[] = [];
+    const newMediaFiles: MediaFile[] = [];
+    const directoryContent: FileSystemFile[] = [];
+
     for (const file of Array.from(files)) {
       const fileType = file.type.startsWith('video/') ? 'video' :
                        file.type.startsWith('audio/') ? 'audio' :
                        'unknown';
       if (fileType !== 'unknown') {
         directoryContent.push({ name: file.name, kind: 'file', type: fileType });
+        
+        const mediaFile: MediaFile = {
+          id: `${file.name}-${file.lastModified}`,
+          name: file.name.split('.').slice(0, -1).join('.'),
+          type: fileType,
+          format: file.type.split('/')[1]?.toUpperCase() || 'N/A',
+          duration: 'N/A', // This would require reading file metadata
+          createdAt: new Date(file.lastModified).toISOString().split('T')[0],
+          size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
+          thumbnailUrl: 'https://picsum.photos/600/400', // Placeholder
+          path: relativePath.substring(0, relativePath.lastIndexOf('/')) || '/',
+          aiHint: fileType,
+          url: URL.createObjectURL(file), // Create a URL for playback
+        };
+        newMediaFiles.push(mediaFile);
       }
     }
 
@@ -50,6 +67,8 @@ export default function DirectoriesPage() {
       setError('La selección no contiene archivos de video o audio soportados.');
       return;
     }
+    
+    addMediaFiles(newMediaFiles);
 
     const newDirectory: FileSystemDirectory = {
       name: directoryName,
@@ -58,9 +77,20 @@ export default function DirectoriesPage() {
     };
     
     setDirectories(prev => {
-      // Evitar duplicados
-      if(prev.find(d => d.name === newDirectory.name)) {
-        return prev;
+      const existingDirIndex = prev.findIndex(d => d.name === newDirectory.name);
+      if (existingDirIndex > -1) {
+        const updatedDirs = [...prev];
+        const existingDir = updatedDirs[existingDirIndex];
+        const updatedChildren = [...existingDir.children];
+        
+        newDirectory.children.forEach(newChild => {
+          if(!existingDir.children.find(c => c.name === newChild.name)) {
+            updatedChildren.push(newChild);
+          }
+        });
+
+        updatedDirs[existingDirIndex] = { ...existingDir, children: updatedChildren };
+        return updatedDirs;
       }
       return [...prev, newDirectory]
     });
@@ -72,7 +102,7 @@ export default function DirectoriesPage() {
   };
 
 
-  const renderContent = (items: FileSystemItem[]) => {
+  const renderContent = (items: FileSystemFile[]) => {
     if (items.length === 0) {
       return <p className="text-sm text-muted-foreground italic p-4">La carpeta no contiene archivos de video o audio soportados.</p>;
     }

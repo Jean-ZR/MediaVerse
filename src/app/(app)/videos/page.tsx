@@ -1,13 +1,19 @@
 "use client";
 
-import { useState, useMemo } from 'react';
-import { videos, MediaFile } from '@/lib/data';
+import { useState, useMemo, useContext } from 'react';
+import { MediaContext } from '@/context/media-context';
+import type { MediaFile } from '@/lib/data';
 import { MediaCard } from '@/components/media-card';
 import { MediaControls } from '@/components/media-controls';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { FileVideo } from 'lucide-react';
 
 export default function VideosPage() {
+  const { mediaFiles } = useContext(MediaContext);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortOrder, setSortOrder] = useState<'name-asc' | 'name-desc' | 'date-asc' | 'date-desc'>('date-desc');
+
+  const videos = useMemo(() => mediaFiles.filter(f => f.type === 'video'), [mediaFiles]);
 
   const filteredAndSortedVideos = useMemo(() => {
     let filtered = videos.filter((video) =>
@@ -28,7 +34,7 @@ export default function VideosPage() {
           return 0;
       }
     });
-  }, [searchTerm, sortOrder]);
+  }, [videos, searchTerm, sortOrder]);
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -42,11 +48,25 @@ export default function VideosPage() {
         onSortOrderChange={setSortOrder}
         mediaType="video"
       />
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {filteredAndSortedVideos.map((video) => (
-          <MediaCard key={video.id} media={video} />
-        ))}
-      </div>
+      {filteredAndSortedVideos.length === 0 ? (
+        <Card className="text-center">
+            <CardHeader>
+              <CardTitle>No hay videos</CardTitle>
+              <CardDescription>
+                Añade una carpeta en la sección "Directorios" para ver tus videos aquí.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FileVideo className="mx-auto h-12 w-12 text-muted-foreground" />
+            </CardContent>
+          </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredAndSortedVideos.map((video) => (
+            <MediaCard key={video.id} media={video} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

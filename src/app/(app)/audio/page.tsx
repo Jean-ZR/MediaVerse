@@ -1,13 +1,19 @@
 "use client";
 
-import { useState, useMemo } from 'react';
-import { audio, MediaFile } from '@/lib/data';
+import { useState, useMemo, useContext } from 'react';
+import { MediaContext } from '@/context/media-context';
+import type { MediaFile } from '@/lib/data';
 import { MediaCard } from '@/components/media-card';
 import { MediaControls } from '@/components/media-controls';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Music } from 'lucide-react';
 
 export default function AudioPage() {
+  const { mediaFiles } = useContext(MediaContext);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortOrder, setSortOrder] = useState<'name-asc' | 'name-desc' | 'date-asc' | 'date-desc'>('date-desc');
+  
+  const audio = useMemo(() => mediaFiles.filter(f => f.type === 'audio'), [mediaFiles]);
 
   const filteredAndSortedAudio = useMemo(() => {
     let filtered = audio.filter((track) =>
@@ -28,7 +34,7 @@ export default function AudioPage() {
           return 0;
       }
     });
-  }, [searchTerm, sortOrder]);
+  }, [audio, searchTerm, sortOrder]);
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -42,11 +48,25 @@ export default function AudioPage() {
         onSortOrderChange={setSortOrder}
         mediaType="audio"
       />
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {filteredAndSortedAudio.map((track) => (
-          <MediaCard key={track.id} media={track} />
-        ))}
-      </div>
+      {filteredAndSortedAudio.length === 0 ? (
+         <Card className="text-center">
+            <CardHeader>
+              <CardTitle>No hay archivos de audio</CardTitle>
+              <CardDescription>
+                Añade una carpeta en la sección "Directorios" para ver tu audio aquí.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Music className="mx-auto h-12 w-12 text-muted-foreground" />
+            </CardContent>
+          </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredAndSortedAudio.map((track) => (
+            <MediaCard key={track.id} media={track} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,10 +1,29 @@
-import { videos, audio } from '@/lib/data';
+"use client";
+
+import { useContext, useMemo } from 'react';
+import { MediaContext } from '@/context/media-context';
 import { MediaCard } from '@/components/media-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function DashboardPage() {
-  const recentVideos = videos.slice(0, 3);
-  const recentAudio = audio.slice(0, 3);
+  const { mediaFiles } = useContext(MediaContext);
+  
+  const recentVideos = useMemo(() => 
+    mediaFiles
+      .filter(f => f.type === 'video')
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 3), 
+    [mediaFiles]
+  );
+
+  const recentAudio = useMemo(() =>
+    mediaFiles
+      .filter(f => f.type === 'audio')
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 3),
+    [mediaFiles]
+  );
+
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -18,11 +37,15 @@ export default function DashboardPage() {
             <CardTitle>Recently Added Videos</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {recentVideos.map((video) => (
-                <MediaCard key={video.id} media={video} />
-              ))}
-            </div>
+            {recentVideos.length > 0 ? (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {recentVideos.map((video) => (
+                  <MediaCard key={video.id} media={video} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No videos added yet. Add a directory to get started.</p>
+            )}
           </CardContent>
         </Card>
 
@@ -31,11 +54,15 @@ export default function DashboardPage() {
             <CardTitle>Recently Added Audio</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {recentAudio.map((audio) => (
-                <MediaCard key={audio.id} media={audio} />
-              ))}
-            </div>
+             {recentAudio.length > 0 ? (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {recentAudio.map((audio) => (
+                    <MediaCard key={audio.id} media={audio} />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">No audio files added yet. Add a directory to get started.</p>
+              )}
           </CardContent>
         </Card>
       </div>
