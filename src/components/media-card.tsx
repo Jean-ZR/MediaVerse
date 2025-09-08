@@ -1,6 +1,6 @@
 
 import Image from 'next/image';
-import { Music, Video, Clock, PlayCircle, SkipBack, SkipForward, Shuffle, Repeat, Volume2, PauseCircle } from 'lucide-react';
+import { Music, Video, Clock, PlayCircle, SkipBack, SkipForward, Shuffle, Repeat, Volume2, PauseCircle, Repeat1 } from 'lucide-react';
 import type { MediaFile } from '@/lib/data';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -83,7 +83,7 @@ function MediaPlayerDialog({ isOpen, onOpenChange, initialMedia }: MediaPlayerDi
   const [progress, setProgress] = useState(0);
   const [volume, setVolume] = useState(0.75);
   const [duration, setDuration] = useState(0);
-  const [isLooping, setIsLooping] = useState(false);
+  const [repeatMode, setRepeatMode] = useState<'off' | 'all' | 'one'>('off');
   const [isShuffling, setIsShuffling] = useState(false);
   
   const mediaRef = useRef<HTMLVideoElement | HTMLAudioElement>(null);
@@ -108,7 +108,9 @@ function MediaPlayerDialog({ isOpen, onOpenChange, initialMedia }: MediaPlayerDi
       if(isPlaying) mediaElement.play().catch(console.error);
     };
     const handleEnded = () => {
-      handleNext();
+      if (repeatMode !== 'one') {
+        handleNext();
+      }
     };
 
     mediaElement.addEventListener('timeupdate', updateProgress);
@@ -120,7 +122,7 @@ function MediaPlayerDialog({ isOpen, onOpenChange, initialMedia }: MediaPlayerDi
       mediaElement.removeEventListener('loadedmetadata', handleLoadedMetadata);
       mediaElement.removeEventListener('ended', handleEnded);
     };
-  }, [currentMedia, isLooping, isShuffling, playlist]);
+  }, [currentMedia, repeatMode, isShuffling, playlist]);
 
   useEffect(() => {
     const mediaElement = mediaRef.current;
@@ -140,9 +142,9 @@ function MediaPlayerDialog({ isOpen, onOpenChange, initialMedia }: MediaPlayerDi
   
   useEffect(() => {
     if (mediaRef.current) {
-      mediaRef.current.loop = isLooping;
+      mediaRef.current.loop = repeatMode === 'one';
     }
-  }, [isLooping]);
+  }, [repeatMode]);
 
   const handlePlayPause = () => setIsPlaying(!isPlaying);
 
@@ -152,8 +154,14 @@ function MediaPlayerDialog({ isOpen, onOpenChange, initialMedia }: MediaPlayerDi
       const nextIndex = Math.floor(Math.random() * playlist.length);
       setCurrentMedia(playlist[nextIndex]);
     } else {
-      const nextIndex = (currentIndex + 1) % playlist.length;
-      setCurrentMedia(playlist[nextIndex]);
+      const nextIndex = (currentIndex + 1);
+      if(nextIndex < playlist.length) {
+        setCurrentMedia(playlist[nextIndex]);
+      } else if (repeatMode === 'all') {
+        setCurrentMedia(playlist[0]);
+      } else {
+        setIsPlaying(false);
+      }
     }
     setProgress(0);
   };
@@ -168,6 +176,14 @@ function MediaPlayerDialog({ isOpen, onOpenChange, initialMedia }: MediaPlayerDi
       setCurrentMedia(playlist[prevIndex]);
     }
     setProgress(0);
+  };
+  
+  const toggleRepeatMode = () => {
+    setRepeatMode(prev => {
+        if (prev === 'off') return 'all';
+        if (prev === 'all') return 'one';
+        return 'off';
+    });
   };
 
   const handleProgressChange = (value: number[]) => {
@@ -227,8 +243,8 @@ function MediaPlayerDialog({ isOpen, onOpenChange, initialMedia }: MediaPlayerDi
                 <Button variant="ghost" size="icon" onClick={() => setIsShuffling(!isShuffling)} className={isShuffling ? 'text-primary' : 'text-muted-foreground'}>
                   <Shuffle className="h-5 w-5" />
                 </Button>
-                 <Button variant="ghost" size="icon" onClick={() => setIsLooping(!isLooping)} className={isLooping ? 'text-primary' : 'text-muted-foreground'}>
-                  <Repeat className="h-5 w-5" />
+                 <Button variant="ghost" size="icon" onClick={toggleRepeatMode} className={repeatMode !== 'off' ? 'text-primary' : 'text-muted-foreground'}>
+                  {repeatMode === 'one' ? <Repeat1 className="h-5 w-5" /> : <Repeat className="h-5 w-5" />}
                 </Button>
               </div>
 
