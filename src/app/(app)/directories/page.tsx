@@ -79,8 +79,8 @@ export default function DirectoriesPage() {
 
     return (
       <ul className="space-y-2 pt-2">
-        {items.map(item => (
-          <li key={item.name} className="flex items-center gap-2 text-sm ml-4">
+        {items.map((item, index) => (
+          <li key={`${item.name}-${index}`} className="flex items-center gap-2 text-sm ml-4">
             {item.type === 'video' && <FileVideo className="h-4 w-4 text-muted-foreground" />}
             {item.type === 'audio' && <Music className="h-4 w-4 text-muted-foreground" />}
             <span className="truncate">{item.name}</span>
