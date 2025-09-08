@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react';
 import { createSmartPlaylist } from './action';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,7 +22,7 @@ function SubmitButton() {
 
 export default function SmartPlaylistsPage() {
   const initialState = {};
-  const [state, dispatch] = useFormState(createSmartPlaylist, initialState);
+  const [state, dispatch] = useActionState(createSmartPlaylist, initialState);
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
