@@ -38,6 +38,8 @@ export type Directory = {
   children: (MediaFile | Directory)[];
 };
 
+// This data is no longer used directly by the directories page,
+// but is kept for other parts of the app that might still use it.
 export const directories: Directory[] = [
   {
     name: 'Music',
