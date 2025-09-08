@@ -5,7 +5,7 @@ import type { MediaFile } from '@/lib/data';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useState, useRef, useEffect, useContext } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Slider } from '@/components/ui/slider';
 import { MediaContext } from '@/context/media-context';
 import { Button } from '@/components/ui/button';
@@ -147,6 +147,7 @@ function MediaPlayerDialog({ isOpen, onOpenChange, initialMedia }: MediaPlayerDi
   const handlePlayPause = () => setIsPlaying(!isPlaying);
 
   const handleNext = () => {
+    if (playlist.length === 0) return;
     if (isShuffling) {
       const nextIndex = Math.floor(Math.random() * playlist.length);
       setCurrentMedia(playlist[nextIndex]);
@@ -158,6 +159,7 @@ function MediaPlayerDialog({ isOpen, onOpenChange, initialMedia }: MediaPlayerDi
   };
   
   const handlePrev = () => {
+    if (playlist.length === 0) return;
     if (isShuffling) {
       const nextIndex = Math.floor(Math.random() * playlist.length);
       setCurrentMedia(playlist[nextIndex]);
@@ -192,6 +194,10 @@ function MediaPlayerDialog({ isOpen, onOpenChange, initialMedia }: MediaPlayerDi
       onOpenChange(open);
     }}>
       <DialogContent className="max-w-4xl h-auto p-0 bg-card border-0">
+        <DialogHeader className="sr-only">
+          <DialogTitle>{currentMedia.name}</DialogTitle>
+          <DialogDescription>{currentMedia.path}</DialogDescription>
+        </DialogHeader>
         <div className="flex flex-col">
           {currentMedia.type === 'video' ? (
             <video ref={mediaRef} src={currentMedia.url} className="w-full h-auto max-h-[70vh] rounded-t-lg" />
